@@ -47,10 +47,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_trigger_blob_events : (
+        can(regex("^[A-Za-z0-9_][^<>*#.%&:\\\\+?/]*$", v.name))
+      )
+    ])
+    error_message = "invalid name, see https://docs.microsoft.com/en-us/azure/data-factory/naming-rules"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_blob_events : (
         alltrue([for x in v.events : contains(["Microsoft.Storage.BlobCreated", "Microsoft.Storage.BlobDeleted"], x)])
       )
     ])
     error_message = "must be one of: Microsoft.Storage.BlobCreated, Microsoft.Storage.BlobDeleted"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_blob_events : (
+        alltrue([for item in v.pipeline : (can(regex("^[A-Za-z0-9_][^<>*#.%&:\\\\+?/]*$", item.name)))])
+      )
+    ])
+    error_message = "invalid name, see https://docs.microsoft.com/en-us/azure/data-factory/naming-rules"
   }
   validation {
     condition = alltrue([
@@ -84,6 +100,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
